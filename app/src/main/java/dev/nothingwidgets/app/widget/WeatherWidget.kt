@@ -23,6 +23,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.TextAlign
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.data.Weather
 import dev.nothingwidgets.app.data.WeatherRepository
 import dev.nothingwidgets.app.data.WeatherWorker
@@ -52,12 +53,13 @@ class WeatherWidget : BaseWidget() {
     override fun Content(prefs: WidgetPrefs, colors: WidgetColors, state: Any?) {
         val weather = state as? Weather
         val size = LocalSize.current
+        val context = LocalContext.current
         if (weather == null) {
             Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                    MonoLabel("WEATHER", colors.foreground, 12, align = TextAlign.Center)
+                    MonoLabel(context.getString(R.string.weather_title), colors.foreground, 12, align = TextAlign.Center)
                     Spacer(GlanceModifier.height(4.dp))
-                    BodyText("Waiting for a network connection…", colors.secondary, 11, align = TextAlign.Center)
+                    BodyText(context.getString(R.string.weather_waiting), colors.secondary, 11, align = TextAlign.Center)
                 }
             }
             return
@@ -73,16 +75,16 @@ class WeatherWidget : BaseWidget() {
                     Spacer(GlanceModifier.height(4.dp))
                     MonoLabel(truncate(place, 16), colors.accent, 10)
                     Spacer(GlanceModifier.height(2.dp))
-                    BodyText(weather.description, colors.secondary, 12)
+                    BodyText(weather.description(context), colors.secondary, 12)
                 }
                 if (wide) {
                     Spacer(GlanceModifier.width(8.dp))
                     Column {
-                        Detail("FEELS LIKE", "${weather.feels(unit)}°", colors)
-                        Detail("HIGH / LOW", "${weather.high(unit)}° / ${weather.low(unit)}°", colors)
-                        Detail("HUMIDITY", "${weather.humidity}%", colors)
-                        Detail("WIND", weather.wind(unit), colors)
-                        Detail("PRECIP", "${weather.precipProb}%", colors)
+                        Detail(context.getString(R.string.weather_feels), "${weather.feels(unit)}°", colors)
+                        Detail(context.getString(R.string.weather_high_low), "${weather.high(unit)}° / ${weather.low(unit)}°", colors)
+                        Detail(context.getString(R.string.weather_humidity), "${weather.humidity}%", colors)
+                        Detail(context.getString(R.string.weather_wind), weather.wind(context, unit), colors)
+                        Detail(context.getString(R.string.weather_precip), "${weather.precipProb}%", colors)
                     }
                 }
             }
@@ -123,7 +125,7 @@ class WeatherWidget : BaseWidget() {
         val bitmap = DotWeatherIcon.render(px, icon, colors.foreground.toArgb(), colors.accent.toArgb())
         Image(
             provider = ImageProvider(bitmap),
-            contentDescription = icon.name.lowercase(),
+            contentDescription = null,
             modifier = GlanceModifier.size(size),
             contentScale = ContentScale.Fit,
         )

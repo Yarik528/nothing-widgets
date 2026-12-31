@@ -64,7 +64,7 @@ class ToggleItemAction : ActionCallback {
         val id = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
         val prefs = WidgetPrefs.load(context, WidgetKind.LIST, id)
         val index = parameters.get(KEY_INDEX) ?: return
-        val items = TodoList.decode(prefs.str("items", TodoList.encode(TodoList.DEFAULT))).toMutableList()
+        val items = TodoList.decode(prefs.str("items", TodoList.encode(TodoList.defaults(context)))).toMutableList()
         if (index !in items.indices) return
         items[index] = items[index].copy(done = !items[index].done)
         Prefs.put(context, WidgetPrefs.key(WidgetKind.LIST, id, "items"), TodoList.encode(items))
@@ -83,7 +83,7 @@ class ListWidget : BaseWidget() {
     override fun Content(prefs: WidgetPrefs, colors: WidgetColors, state: Any?) {
         val context = LocalContext.current
         val size = LocalSize.current
-        val items = TodoList.decode(prefs.str("items", TodoList.encode(TodoList.DEFAULT)))
+        val items = TodoList.decode(prefs.str("items", TodoList.encode(TodoList.defaults(context))))
         val visible = (((size.height - padding * 2 - 34.dp) / 26.dp).toInt()).coerceIn(1, 10)
         val doneCount = items.count { it.done }
         Column(modifier = GlanceModifier.fillMaxSize()) {
@@ -91,13 +91,13 @@ class ListWidget : BaseWidget() {
                 modifier = GlanceModifier.fillMaxWidth().clickable(actionStartActivity(MainActivity.editIntent(context, prefs.widgetId))),
                 verticalAlignment = Alignment.Vertical.CenterVertically,
             ) {
-                MonoLabel("LIST", colors.foreground, 12)
+                MonoLabel(context.getString(R.string.widget_list_title), colors.foreground, 12)
                 Spacer(GlanceModifier.defaultWeight())
                 MonoLabel("$doneCount/${items.size}", colors.secondary, 11)
             }
             Spacer(GlanceModifier.height(8.dp))
             if (items.isEmpty()) {
-                BodyText("Tap to add tasks", colors.secondary, 12)
+                BodyText(context.getString(R.string.widget_list_empty), colors.secondary, 12)
             }
             items.take(visible).forEachIndexed { index, item ->
                 if (index > 0) Spacer(GlanceModifier.height(4.dp))
@@ -123,7 +123,7 @@ class ListWidget : BaseWidget() {
             val checkbox = CheckboxArt.render(px, done, colors.foreground.toArgb(), colors.accent.toArgb(), colors.background.toArgb())
             Image(
                 provider = ImageProvider(checkbox),
-                contentDescription = if (done) "Done" else "Not done",
+                contentDescription = null,
                 modifier = GlanceModifier.size(12.dp),
                 contentScale = ContentScale.Fit,
             )
@@ -150,7 +150,7 @@ class QuoteNextAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
         val prefs = WidgetPrefs.load(context, WidgetKind.QUOTE, id)
-        val next = (prefs.int("index", 0) + 1).mod(Quotes.all.size)
+        val next = (prefs.int("index", 0) + 1).mod(Quotes.all(context).size)
         Prefs.put(context, WidgetPrefs.key(WidgetKind.QUOTE, id, "index"), next)
         WidgetKind.QUOTE.widget.update(context, glanceId)
     }
@@ -162,13 +162,14 @@ class QuoteWidget : BaseWidget() {
     override suspend fun loadState(context: Context, prefs: WidgetPrefs, glanceId: GlanceId): Any? {
         val custom = prefs.str("quote.text", "")
         if (custom.isNotBlank()) return Quote(custom, prefs.str("quote.author", ""))
-        val defaultIndex = java.time.LocalDate.now().dayOfYear.mod(Quotes.all.size)
-        return Quotes.at(prefs.int("index", defaultIndex))
+        val defaultIndex = java.time.LocalDate.now().dayOfYear.mod(Quotes.all(context).size)
+        return Quotes.at(context, prefs.int("index", defaultIndex))
     }
 
     @Composable
     override fun Content(prefs: WidgetPrefs, colors: WidgetColors, state: Any?) {
-        val quote = state as? Quote ?: Quotes.all.first()
+        val context = LocalContext.current
+        val quote = state as? Quote ?: Quotes.all(context).first()
         val size = LocalSize.current
         val textSize = (size.height.value / 9f).toInt().coerceIn(11, 18)
         Box(
@@ -180,7 +181,7 @@ class QuoteWidget : BaseWidget() {
             ) {
                 BodyText("\u201C${quote.text}\u201D", colors.foreground, textSize)
                 Spacer(GlanceModifier.height(8.dp))
-                MonoLabel("\u2014 ${quote.author}".uppercase(), colors.accent, 10)
+                MonoLabel(context.getString(R.string.quote_attribution, quote.author).uppercase(), colors.accent, 10)
             }
         }
     }
@@ -224,15 +225,18 @@ class BatteryWidget : BaseWidget() {
         val wide = size.width > size.height * 1.4f
         val showArt = prefs.bool("showArt", true)
         val level = status.level
-        val label = when {
-            level < 0 -> "BATTERY UNKNOWN"
-            status.charging && level >= 100 -> "FULLY CHARGED"
-            status.charging -> "PLUGGED IN, CHARGING"
-            level < 15 -> "CRITICAL, FIND A CHARGER"
-            level < 35 -> "GETTING LOW"
-            level < 70 -> "DOING ALL RIGHT"
-            else -> "STILL GOING STRONG"
-        }
+        val context = LocalContext.current
+        val label = context.getString(
+            when {
+                level < 0 -> R.string.battery_unknown
+                status.charging && level >= 100 -> R.string.battery_full
+                status.charging -> R.string.battery_charging
+                level < 15 -> R.string.battery_critical
+                level < 35 -> R.string.battery_low
+                level < 70 -> R.string.battery_ok
+                else -> R.string.battery_strong
+            },
+        )
         val text = if (level < 0) "--" else "$level%"
 
         if (wide) {
@@ -276,7 +280,7 @@ class BatteryWidget : BaseWidget() {
         val bitmap = BatteryArt.render(px, level.coerceIn(0, 100), charging, colors.foreground.toArgb(), colors.accent.toArgb())
         Image(
             provider = ImageProvider(bitmap),
-            contentDescription = "Battery",
+            contentDescription = null,
             modifier = GlanceModifier.size(width = height * 0.52f, height = height),
             contentScale = ContentScale.Fit,
         )
@@ -369,7 +373,7 @@ class TogglesWidget : BaseWidget() {
         ) {
             Image(
                 provider = ImageProvider(bitmap),
-                contentDescription = kind.name.lowercase(),
+                contentDescription = null,
                 modifier = GlanceModifier.size(26.dp),
                 contentScale = ContentScale.Fit,
             )
@@ -403,9 +407,9 @@ class StepsWidget : BaseWidget() {
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                    MonoLabel("STEPS", colors.foreground, 12, align = TextAlign.Center)
+                    MonoLabel(context.getString(R.string.steps_title), colors.foreground, 12, align = TextAlign.Center)
                     Spacer(GlanceModifier.height(4.dp))
-                    BodyText("Tap to allow activity tracking", colors.secondary, 11, align = TextAlign.Center)
+                    BodyText(context.getString(R.string.steps_permission), colors.secondary, 11, align = TextAlign.Center)
                 }
             }
             return
@@ -418,11 +422,11 @@ class StepsWidget : BaseWidget() {
         ) {
             DotImage(listOf(String.format(java.util.Locale.ROOT, "%,d", steps)), colors.foreground, size.width - padding * 2, size.height * 0.3f)
             Spacer(GlanceModifier.height(4.dp))
-            MonoLabel(if (wide) "TOTAL STEPS TODAY" else "STEPS TODAY", colors.accent, 10)
+            MonoLabel(context.getString(if (wide) R.string.steps_total_today else R.string.steps_today), colors.accent, 10)
             Spacer(GlanceModifier.height(10.dp))
             DotBar(10, (steps * 10 / goal.coerceAtLeast(1)).coerceIn(0, 10), colors.foreground, colors.secondary, 5.dp)
             Spacer(GlanceModifier.height(6.dp))
-            MonoLabel("$goal GOAL", colors.secondary, 10)
+            MonoLabel(context.getString(R.string.steps_goal, goal), colors.secondary, 10)
         }
     }
 }

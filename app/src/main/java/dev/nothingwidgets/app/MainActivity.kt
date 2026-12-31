@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
         if (isConfig) {
             configKind = WidgetKind.fromWidgetId(this, appWidgetId)
             if (configKind == null) {
-                Toast.makeText(this, "Widget not found", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.widget_not_found, Toast.LENGTH_SHORT).show()
                 setResult(Activity.RESULT_CANCELED)
                 finish()
                 return

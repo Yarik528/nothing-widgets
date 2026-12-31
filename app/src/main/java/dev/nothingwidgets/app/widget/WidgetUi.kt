@@ -59,10 +59,12 @@ fun MonoLabel(
     modifier: GlanceModifier = GlanceModifier,
     bold: Boolean = true,
     align: TextAlign = TextAlign.Start,
+    maxLines: Int = 1,
 ) {
     Text(
         text = text,
         modifier = modifier,
+        maxLines = maxLines,
         style = TextStyle(
             color = color.provider(),
             fontSize = sizeSp.sp,
@@ -83,10 +85,12 @@ fun BodyText(
     align: TextAlign = TextAlign.Start,
     decoration: TextDecoration? = null,
     bold: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
         text = text,
         modifier = modifier,
+        maxLines = maxLines,
         style = TextStyle(
             color = color.provider(),
             fontSize = sizeSp.sp,

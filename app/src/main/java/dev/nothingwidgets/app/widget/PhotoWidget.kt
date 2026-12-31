@@ -117,9 +117,9 @@ class PhotoWidget : BaseWidget() {
                         contentScale = ContentScale.Fit,
                     )
                     Spacer(GlanceModifier.height(8.dp))
-                    MonoLabel("PHOTO", colors.foreground, 12, align = TextAlign.Center)
+                    MonoLabel(context.getString(R.string.photo_title), colors.foreground, 12, align = TextAlign.Center)
                     Spacer(GlanceModifier.height(2.dp))
-                    BodyText("Tap to choose a picture", colors.secondary, 11, align = TextAlign.Center)
+                    BodyText(context.getString(R.string.photo_pick), colors.secondary, 11, align = TextAlign.Center)
                 }
             }
             return
@@ -127,7 +127,7 @@ class PhotoWidget : BaseWidget() {
         Box(modifier = GlanceModifier.fillMaxSize()) {
             Image(
                 provider = ImageProvider(bitmap),
-                contentDescription = caption.ifBlank { "Photo" },
+                contentDescription = caption.ifBlank { context.getString(R.string.photo_default_desc) },
                 modifier = GlanceModifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
             )

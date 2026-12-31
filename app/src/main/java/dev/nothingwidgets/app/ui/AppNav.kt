@@ -47,9 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.nothingwidgets.app.MainActivity
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.settings.Prefs
 import dev.nothingwidgets.app.settings.Snapshot
 import dev.nothingwidgets.app.settings.WidgetPrefs
@@ -108,16 +110,16 @@ fun HomeScreen(snapshot: Snapshot, onOpen: (WidgetKind) -> Unit, onSettings: () 
             TopAppBar(
                 title = {
                     Column {
-                        Text("Nothing Widgets", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text(stringResource(R.string.app_name), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Text(
-                            "Dot-matrix widgets for your home screen",
+                            stringResource(R.string.home_subtitle),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "Settings") }
+                    IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -131,7 +133,7 @@ fun HomeScreen(snapshot: Snapshot, onOpen: (WidgetKind) -> Unit, onSettings: () 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(span = { GridItemSpan(2) }) { HeroCard() }
-            items(WidgetKind.entries) { kind ->
+            items(items = WidgetKind.entries, span = { GridItemSpan(it.gallerySpan) }) { kind ->
                 WidgetCard(kind = kind, snapshot = snapshot, onClick = { onOpen(kind) })
             }
         }
@@ -148,13 +150,13 @@ private fun HeroCard() {
     ) {
         Column(Modifier.padding(20.dp)) {
             Text(
-                "Nothing-style widgets,\nMaterial You colours",
+                stringResource(R.string.home_hero_title),
                 color = dark.foreground,
                 style = MaterialTheme.typography.headlineSmall,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "${WidgetKind.entries.size} widgets · dot-matrix type · dark & light tiles · accent from your wallpaper. Open a widget to style it, then add it to the home screen.",
+                stringResource(R.string.home_hero_text, pluralStringResource(R.plurals.widgets_count, WidgetKind.entries.size, WidgetKind.entries.size)),
                 color = dark.secondary,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -168,18 +170,26 @@ private fun HeroCard() {
     }
 }
 
+/** Widgets that are wide by default take the full gallery row so their preview has room. */
+private val WidgetKind.gallerySpan: Int
+    get() = when (this) {
+        WidgetKind.WEATHER, WidgetKind.LIST, WidgetKind.TOGGLES -> 2
+        else -> 1
+    }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetCard(kind: WidgetKind, snapshot: Snapshot, onClick: () -> Unit) {
     val prefs = remember(snapshot) { WidgetPrefs(snapshot, kind, WidgetPrefs.INVALID_ID) }
     val title = stringResource(kind.titleRes)
+    val previewHeight = if (kind.gallerySpan == 2) 150.dp else 132.dp
     Card(
         onClick = onClick,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
     ) {
         Column(Modifier.padding(10.dp)) {
-            WidgetPreview(kind = kind, prefs = prefs, modifier = Modifier.fillMaxWidth().height(118.dp))
+            WidgetPreview(kind = kind, prefs = prefs, modifier = Modifier.fillMaxWidth().height(previewHeight))
             Spacer(Modifier.height(10.dp))
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(kind.cells, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -211,16 +221,18 @@ fun PermissionDialog(request: String, onDismiss: () -> Unit, onChanged: suspend 
     if (permission == null) return
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Permission needed") },
+        title = { Text(stringResource(R.string.permission_needed_title)) },
         text = {
             Text(
-                when (request) {
-                    MainActivity.REQUEST_BLUETOOTH -> "To switch Bluetooth from the widget, allow access to nearby devices."
-                    else -> "To count your steps, allow physical activity access."
-                },
+                stringResource(
+                    when (request) {
+                        MainActivity.REQUEST_BLUETOOTH -> R.string.permission_bluetooth_text
+                        else -> R.string.permission_steps_text
+                    },
+                ),
             )
         },
-        confirmButton = { TextButton(onClick = { launcher.launch(permission) }) { Text("Allow") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } },
+        confirmButton = { TextButton(onClick = { launcher.launch(permission) }) { Text(stringResource(R.string.action_allow)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) } },
     )
 }

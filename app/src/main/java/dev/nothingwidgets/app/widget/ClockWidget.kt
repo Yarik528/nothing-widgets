@@ -28,6 +28,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.text.TextAlign
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.dot.AnalogClockRenderer
 import dev.nothingwidgets.app.settings.ClockFormat
 import dev.nothingwidgets.app.settings.ClockStyle
@@ -220,7 +221,7 @@ class AnalogClockWidget : BaseWidget() {
             ) {
                 Image(
                     provider = ImageProvider(bitmap),
-                    contentDescription = "Analog clock",
+                    contentDescription = context.getString(R.string.analog_cd),
                     modifier = GlanceModifier.size(face),
                     contentScale = ContentScale.Fit,
                 )
@@ -238,7 +239,7 @@ class AnalogClockWidget : BaseWidget() {
             ) {
                 Image(
                     provider = ImageProvider(bitmap),
-                    contentDescription = "Analog clock",
+                    contentDescription = context.getString(R.string.analog_cd),
                     modifier = GlanceModifier.size(face),
                     contentScale = ContentScale.Fit,
                 )

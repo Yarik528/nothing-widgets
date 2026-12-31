@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nothing Widgets</string>
+
+    <!-- Widget picker -->
+    <string name="widget_clock_name">Точечные часы</string>
+    <string name="widget_clock_desc">Цифровые часы с точечными цифрами и датой. На квадратных плитках цифры идут в два ряда, на широких — в строку.</string>
+    <string name="widget_analog_name">Точечный циферблат</string>
+    <string name="widget_analog_desc">Стрелочные часы, циферблат которых собран из точек, с акцентной секундной стрелкой.</string>
+    <string name="widget_weather_name">Погода</string>
+    <string name="widget_weather_desc">Текущие условия с точечной температурой, подробностями и кратким прогнозом. Данные Open-Meteo.</string>
+    <string name="widget_battery_name">Батарея</string>
+    <string name="widget_battery_desc">Уровень заряда точечными цифрами, батарейка с мордочкой и строка статуса.</string>
+    <string name="widget_list_name">Список дел</string>
+    <string name="widget_list_desc">Отмечайте задачи прямо с рабочего стола. Нажмите на заголовок, чтобы изменить список.</string>
+    <string name="widget_quote_name">Цитата</string>
+    <string name="widget_quote_desc">Цитата дня. Нажмите на виджет, чтобы увидеть другую, или добавьте свою.</string>
+    <string name="widget_steps_name">Шаги</string>
+    <string name="widget_steps_desc">Шаги за сегодня и точечный индикатор прогресса до цели.</string>
+    <string name="widget_photo_name">Фото</string>
+    <string name="widget_photo_desc">Фото из вашей галереи с необязательной подписью.</string>
+    <string name="widget_toggles_name">Быстрые переключатели</string>
+    <string name="widget_toggles_desc">Круглые кнопки для фонарика, Bluetooth и панели Wi-Fi.</string>
+
+    <!-- Common -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="cd_search">Поиск</string>
+    <string name="cd_delete">Удалить</string>
+    <string name="cd_toggle_done">Отметить как выполненное</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_done">Готово</string>
+    <string name="action_allow">Разрешить</string>
+    <string name="action_not_now">Не сейчас</string>
+    <string name="action_previous">Назад</string>
+    <string name="action_next">Далее</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Точечные виджеты для рабочего стола</string>
+    <string name="home_hero_title">Виджеты в стиле Nothing,\nцвета Material You</string>
+    <string name="home_hero_text">%1$s · точечный шрифт · тёмные и светлые плитки · акцент из обоев. Откройте виджет, чтобы настроить его, и добавьте на рабочий стол.</string>
+    <string name="action_add_to_home">Добавить на рабочий стол</string>
+    <string name="pin_success">Виджет готов — разместите его на рабочем столе.</string>
+    <string name="pin_unsupported">Ваш лаунчер не поддерживает закрепление — добавьте виджет через меню виджетов.</string>
+
+    <!-- Permission dialog -->
+    <string name="widget_not_found">Виджет не найден</string>
+    <string name="permission_needed_title">Нужно разрешение</string>
+    <string name="permission_bluetooth_text">Чтобы включать Bluetooth из виджета, разрешите доступ к устройствам поблизости.</string>
+    <string name="permission_steps_text">Чтобы считать шаги, разрешите доступ к данным о физической активности.</string>
+
+    <!-- Editor -->
+    <string name="section_appearance">Оформление</string>
+    <string name="section_layout">Компоновка</string>
+    <string name="section_time_format">Формат времени</string>
+    <string name="section_clock_face">Циферблат</string>
+    <string name="section_location">Местоположение</string>
+    <string name="section_units">Единицы</string>
+    <string name="section_illustration">Иллюстрация</string>
+    <string name="section_tasks">Задачи</string>
+    <string name="section_quote">Цитата</string>
+    <string name="section_daily_goal">Цель на день</string>
+    <string name="section_photo">Фото</string>
+    <string name="section_buttons">Кнопки</string>
+    <string name="label_accent">Акцент</string>
+    <string name="option_show_date">Показывать дату</string>
+    <string name="option_show_battery_character">Показывать батарейку</string>
+    <string name="option_custom_quote">Своя цитата</string>
+    <string name="clock_face_note">Циферблат нарисован точками; секундная стрелка и отметки четвертей используют акцентный цвет.</string>
+    <string name="hint_search_city">Найдите город</string>
+    <string name="location_current">Сейчас показано: %1$s</string>
+    <string name="action_refresh_forecast">Обновить прогноз</string>
+    <string name="action_add_task">Добавить задачу</string>
+    <string name="hint_quote">Цитата</string>
+    <string name="hint_author">Автор</string>
+    <string name="quote_hint">Нажмите на виджет на рабочем столе, чтобы увидеть другую цитату.</string>
+    <string name="steps_permission_text">Для подсчёта шагов нужно разрешение на данные о физической активности.</string>
+    <string name="action_allow_activity">Разрешить доступ</string>
+    <string name="steps_granted_text">Доступ к активности разрешён.</string>
+    <string name="action_choose_photo">Выбрать фото</string>
+    <string name="action_change_photo">Заменить фото</string>
+    <string name="action_remove_photo">Убрать фото</string>
+    <string name="hint_caption">Подпись (необязательно)</string>
+    <string name="bluetooth_permission_text">Чтобы переключать Bluetooth, нужно разрешение «Устройства поблизости».</string>
+    <string name="wifi_note">Wi-Fi открывает системную панель (Android 10 и новее).</string>
+
+    <string name="theme_auto">Авто</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="accent_material">Material You</string>
+    <string name="accent_red">Красный</string>
+    <string name="accent_mono">Моно</string>
+    <string name="clock_auto">Авто</string>
+    <string name="clock_stacked">В два ряда</string>
+    <string name="clock_inline">В строку</string>
+    <string name="format_system">Как в системе</string>
+    <string name="format_24">24 ч</string>
+    <string name="format_12">12 ч</string>
+    <string name="unit_c">°C</string>
+    <string name="unit_f">°F</string>
+    <string name="toggle_flashlight">Фонарик</string>
+    <string name="toggle_bluetooth">Bluetooth</string>
+    <string name="toggle_wifi">Wi-Fi</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_app_theme">Тема приложения</string>
+    <string name="settings_dynamic_color">Цвета Material You</string>
+    <string name="settings_dynamic_color_hint">Брать палитру из обоев</string>
+    <string name="settings_dynamic_color_unavailable">Нужен Android 12 или новее; используется палитра с красным Nothing</string>
+    <string name="settings_dark_mode">Тёмный режим</string>
+    <string name="settings_widgets">Виджеты</string>
+    <string name="settings_widgets_text1">У каждого виджета своя тема и акцент. Откройте виджет в галерее, чтобы задать настройки по умолчанию, или удержите виджет на рабочем столе и выберите «Настроить», чтобы изменить только его.</string>
+    <string name="settings_widgets_text2">Если акцент выбран «Material You», виджеты берут цвет из системной палитры обоев и совпадают с темой телефона. Тёмные и светлые плитки можно задать для каждого виджета отдельно или оставить режим «Авто».</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_text">Nothing Widgets — неофициальный фанатский проект, не связанный с Nothing Technology. Точечный шрифт нарисован с нуля и не является фирменным шрифтом Nothing. Данные о погоде — Open-Meteo (open-meteo.com).</string>
+
+    <!-- Widget content -->
+    <string name="widget_list_title">СПИСОК</string>
+    <string name="widget_list_empty">Нажмите, чтобы добавить задачи</string>
+    <string name="battery_unknown">УРОВЕНЬ НЕИЗВЕСТЕН</string>
+    <string name="battery_full">ПОЛНОСТЬЮ ЗАРЯЖЕНО</string>
+    <string name="battery_charging">НА ЗАРЯДКЕ</string>
+    <string name="battery_critical">КРИТИЧЕСКИЙ ЗАРЯД</string>
+    <string name="battery_low">ЗАРЯД СНИЖАЕТСЯ</string>
+    <string name="battery_ok">ВСЁ В ПОРЯДКЕ</string>
+    <string name="battery_strong">ПОЛОН СИЛ</string>
+    <string name="steps_title">ШАГИ</string>
+    <string name="steps_permission">Нажмите, чтобы разрешить подсчёт шагов</string>
+    <string name="steps_today">ШАГОВ СЕГОДНЯ</string>
+    <string name="steps_total_today">ВСЕГО ШАГОВ СЕГОДНЯ</string>
+    <string name="steps_goal">ЦЕЛЬ: %1$d</string>
+    <string name="photo_title">ФОТО</string>
+    <string name="photo_pick">Нажмите, чтобы выбрать фото</string>
+    <string name="photo_default_desc">Фото</string>
+    <string name="weather_title">ПОГОДА</string>
+    <string name="weather_waiting">Ожидание подключения к сети…</string>
+    <string name="weather_feels">ОЩУЩАЕТСЯ</string>
+    <string name="weather_high_low">МАКС / МИН</string>
+    <string name="weather_humidity">ВЛАЖНОСТЬ</string>
+    <string name="weather_wind">ВЕТЕР</string>
+    <string name="weather_precip">ОСАДКИ</string>
+    <string name="weather_wind_kmh">%1$d км/ч</string>
+    <string name="weather_wind_mph">%1$d миль/ч</string>
+    <string name="analog_cd">Стрелочные часы</string>
+    <string name="quote_attribution">— %1$s</string>
+
+    <string name="wmo_0">Ясно</string>
+    <string name="wmo_1">Преимущественно ясно</string>
+    <string name="wmo_2">Переменная облачность</string>
+    <string name="wmo_3">Пасмурно</string>
+    <string name="wmo_45">Туман</string>
+    <string name="wmo_51">Морось</string>
+    <string name="wmo_56">Ледяная морось</string>
+    <string name="wmo_61">Небольшой дождь</string>
+    <string name="wmo_63">Дождь</string>
+    <string name="wmo_65">Сильный дождь</string>
+    <string name="wmo_66">Ледяной дождь</string>
+    <string name="wmo_71">Снег</string>
+    <string name="wmo_77">Снежная крупа</string>
+    <string name="wmo_80">Кратковременный дождь</string>
+    <string name="wmo_85">Снежные заряды</string>
+    <string name="wmo_95">Гроза</string>
+    <string name="wmo_96">Гроза с градом</string>
+    <string name="wmo_unknown">Неизвестно</string>
+
+    <plurals name="widgets_count">
+        <item quantity="one">%d виджет</item>
+        <item quantity="few">%d виджета</item>
+        <item quantity="many">%d виджетов</item>
+        <item quantity="other">%d виджета</item>
+    </plurals>
+    <plurals name="steps_count">
+        <item quantity="one">%d шаг</item>
+        <item quantity="few">%d шага</item>
+        <item quantity="many">%d шагов</item>
+        <item quantity="other">%d шага</item>
+    </plurals>
+    <string-array name="default_todo_items">
+        <item>Проснуться пораньше</item>
+        <item>Проверить уведомления</item>
+        <item>Выйти на короткую прогулку</item>
+    </string-array>
+    <string-array name="quotes_text">
+        <item>Не считай дни. Заставь дни считать.</item>
+        <item>Меньше — значит больше.</item>
+        <item>Детали — это не мелочи. Из них и состоит дизайн.</item>
+        <item>Хороший дизайн — это как можно меньше дизайна.</item>
+        <item>Форма следует за функцией.</item>
+        <item>Простота — высшая ступень утончённости.</item>
+        <item>Нет ничего ценнее этого дня.</item>
+        <item>Сделанное лучше сказанного.</item>
+        <item>Лучший способ предсказать будущее — создать его.</item>
+        <item>Всё должно быть настолько простым, насколько возможно, но не проще.</item>
+    </string-array>
+    <string-array name="quotes_author">
+        <item>Мухаммед Али</item>
+        <item>Мис ван дер Роэ</item>
+        <item>Чарльз Имз</item>
+        <item>Дитер Рамс</item>
+        <item>Луис Салливан</item>
+        <item>Приписывается Леонардо да Винчи</item>
+        <item>Иоганн Вольфганг фон Гёте</item>
+        <item>Бенджамин Франклин</item>
+        <item>Алан Кей</item>
+        <item>Приписывается Альберту Эйнштейну</item>
+    </string-array>
+</resources>

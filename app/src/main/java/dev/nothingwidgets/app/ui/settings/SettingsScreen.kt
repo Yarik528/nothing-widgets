@@ -25,7 +25,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.settings.AppSettings
 import dev.nothingwidgets.app.settings.DarkModeMode
 import dev.nothingwidgets.app.settings.Prefs
@@ -34,10 +36,10 @@ import dev.nothingwidgets.app.ui.editor.SectionTitle
 import dev.nothingwidgets.app.ui.editor.Segmented
 import kotlinx.coroutines.launch
 
-fun DarkModeMode.label(): String = when (this) {
-    DarkModeMode.SYSTEM -> "System"
-    DarkModeMode.LIGHT -> "Light"
-    DarkModeMode.DARK -> "Dark"
+fun DarkModeMode.labelRes(): Int = when (this) {
+    DarkModeMode.SYSTEM -> R.string.theme_auto
+    DarkModeMode.LIGHT -> R.string.theme_light
+    DarkModeMode.DARK -> R.string.theme_dark
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,9 +51,9 @@ fun SettingsScreen(snapshot: Snapshot, onBack: () -> Unit, onChanged: suspend ()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back)) }
                 },
             )
         },
@@ -59,14 +61,14 @@ fun SettingsScreen(snapshot: Snapshot, onBack: () -> Unit, onChanged: suspend ()
         Column(
             modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
-            SectionTitle("App theme")
+            SectionTitle(stringResource(R.string.settings_app_theme))
             Spacer(Modifier.height(8.dp))
             val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Material You colours", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.settings_dynamic_color), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (dynamicSupported) "Take the palette from your wallpaper" else "Needs Android 12 or newer; the Nothing red palette is used instead",
+                        stringResource(if (dynamicSupported) R.string.settings_dynamic_color_hint else R.string.settings_dynamic_color_unavailable),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -78,30 +80,30 @@ fun SettingsScreen(snapshot: Snapshot, onBack: () -> Unit, onChanged: suspend ()
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Text("Dark mode", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.settings_dark_mode), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
-            Segmented(DarkModeMode.entries, settings.darkMode, { it.label() }) { mode ->
+            Segmented(DarkModeMode.entries, settings.darkMode, { stringResource(it.labelRes()) }) { mode ->
                 scope.launch { Prefs.put(context, AppSettings.KEY_DARK_MODE, mode.name); onChanged() }
             }
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("Widgets")
+            SectionTitle(stringResource(R.string.settings_widgets))
             Spacer(Modifier.height(8.dp))
             Text(
-                "Every widget has its own theme and accent. Open one in the gallery to set its defaults, or long-press a widget on the home screen and choose \u201CReconfigure\u201D to style that instance only.",
+                stringResource(R.string.settings_widgets_text1),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "With the accent set to Material You, widgets pick the wallpaper colour of the system, so they match your phone's theme. Light and dark tiles can be forced per widget or left on Auto.",
+                stringResource(R.string.settings_widgets_text2),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
             Spacer(Modifier.height(28.dp))
-            SectionTitle("About")
+            SectionTitle(stringResource(R.string.settings_about))
             Spacer(Modifier.height(8.dp))
             Text(
-                "Nothing Widgets is an unofficial fan project and is not affiliated with Nothing Technology. The dot typeface is drawn from scratch and is not Nothing's proprietary font. Weather data by Open-Meteo (open-meteo.com).",
+                stringResource(R.string.settings_about_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -70,8 +71,10 @@ import dev.nothingwidgets.app.data.StepRepository
 import dev.nothingwidgets.app.data.TodoItem
 import dev.nothingwidgets.app.data.TodoList
 import dev.nothingwidgets.app.data.Toggles
+import dev.nothingwidgets.app.data.Quotes
 import dev.nothingwidgets.app.data.WeatherRepository
 import dev.nothingwidgets.app.data.WeatherWorker
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.settings.AccentMode
 import dev.nothingwidgets.app.settings.ClockFormat
 import dev.nothingwidgets.app.settings.ClockStyle
@@ -88,37 +91,43 @@ import dev.nothingwidgets.app.widget.WidgetKind
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.launch
 
-fun ThemeMode.label(): String = when (this) {
-    ThemeMode.AUTO -> "Auto"
-    ThemeMode.DARK -> "Dark"
-    ThemeMode.LIGHT -> "Light"
+fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.AUTO -> R.string.theme_auto
+    ThemeMode.DARK -> R.string.theme_dark
+    ThemeMode.LIGHT -> R.string.theme_light
 }
 
-fun AccentMode.label(): String = when (this) {
-    AccentMode.MATERIAL_YOU -> "Material You"
-    AccentMode.NOTHING_RED -> "Red"
-    AccentMode.MONO -> "Mono"
+fun AccentMode.labelRes(): Int = when (this) {
+    AccentMode.MATERIAL_YOU -> R.string.accent_material
+    AccentMode.NOTHING_RED -> R.string.accent_red
+    AccentMode.MONO -> R.string.accent_mono
 }
 
-fun ClockStyle.label(): String = when (this) {
-    ClockStyle.AUTO -> "Auto"
-    ClockStyle.STACKED -> "Stacked"
-    ClockStyle.INLINE -> "Inline"
+fun ClockStyle.labelRes(): Int = when (this) {
+    ClockStyle.AUTO -> R.string.clock_auto
+    ClockStyle.STACKED -> R.string.clock_stacked
+    ClockStyle.INLINE -> R.string.clock_inline
 }
 
-fun ClockFormat.label(): String = when (this) {
-    ClockFormat.SYSTEM -> "System"
-    ClockFormat.H24 -> "24 h"
-    ClockFormat.H12 -> "12 h"
+fun ClockFormat.labelRes(): Int = when (this) {
+    ClockFormat.SYSTEM -> R.string.format_system
+    ClockFormat.H24 -> R.string.format_24
+    ClockFormat.H12 -> R.string.format_12
 }
 
-fun TempUnit.label(): String = when (this) {
-    TempUnit.CELSIUS -> "°C"
-    TempUnit.FAHRENHEIT -> "°F"
+fun TempUnit.labelRes(): Int = when (this) {
+    TempUnit.CELSIUS -> R.string.unit_c
+    TempUnit.FAHRENHEIT -> R.string.unit_f
+}
+
+fun Toggles.Kind.labelRes(): Int = when (this) {
+    Toggles.Kind.FLASHLIGHT -> R.string.toggle_flashlight
+    Toggles.Kind.BLUETOOTH -> R.string.toggle_bluetooth
+    Toggles.Kind.WIFI -> R.string.toggle_wifi
 }
 
 /** Editable copy of one widget's settings; every change is written straight to DataStore. */
-class EditorState(val kind: WidgetKind, val widgetId: Int, snapshot: Snapshot) {
+class EditorState(val kind: WidgetKind, val widgetId: Int, snapshot: Snapshot, context: Context) {
     private val initial = WidgetPrefs(snapshot, kind, widgetId)
 
     var themeMode by mutableStateOf(initial.themeMode)
@@ -134,7 +143,7 @@ class EditorState(val kind: WidgetKind, val widgetId: Int, snapshot: Snapshot) {
     var unit by mutableStateOf(initial.enum("weather.unit", TempUnit.CELSIUS))
 
     var showArt by mutableStateOf(initial.bool("showArt", true))
-    var items by mutableStateOf(TodoList.decode(initial.str("items", TodoList.encode(TodoList.DEFAULT))))
+    var items by mutableStateOf(TodoList.decode(initial.str("items", TodoList.encode(TodoList.defaults(context)))))
 
     var customQuote by mutableStateOf(initial.bool("quote.custom", false))
     var quoteText by mutableStateOf(initial.str("quote.text", ""))
@@ -201,7 +210,7 @@ fun EditorScreen(
 ) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val state = remember(kind, widgetId) { EditorState(kind, widgetId, snapshot) }
+    val state = remember(kind, widgetId) { EditorState(kind, widgetId, snapshot, context) }
     val snackbar = remember { SnackbarHostState() }
     fun save(name: String, value: Any) {
         scope.launch {
@@ -225,13 +234,13 @@ fun EditorScreen(
                     IconButton(onClick = onCancel) {
                         Icon(
                             if (configMode && !editOnly) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.cd_back),
                         )
                     }
                 },
                 actions = {
                     if (configMode) {
-                        TextButton(onClick = onDone) { Text(if (editOnly) "Done" else "Save") }
+                        TextButton(onClick = onDone) { Text(stringResource(if (editOnly) R.string.action_done else R.string.action_save)) }
                     }
                 },
             )
@@ -254,24 +263,24 @@ fun EditorScreen(
             if (!configMode) {
                 item {
                     Button(
-                        onClick = { addToHomeScreen(context, kind) { ok -> scope.launch { snackbar.showSnackbar(if (ok) "Widget ready — place it on your home screen." else "Your launcher does not support pinning; add the widget from the widget picker.") } } },
+                        onClick = { addToHomeScreen(context, kind) { ok -> scope.launch { snackbar.showSnackbar(context.getString(if (ok) R.string.pin_success else R.string.pin_unsupported)) } } },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Add to home screen")
+                        Text(stringResource(R.string.action_add_to_home))
                     }
                 }
             }
             item {
                 Column {
-                    SectionTitle("Appearance")
-                    Segmented(listOf(ThemeMode.AUTO, ThemeMode.DARK, ThemeMode.LIGHT), state.themeMode, { it.label() }) {
+                    SectionTitle(stringResource(R.string.section_appearance))
+                    Segmented(listOf(ThemeMode.AUTO, ThemeMode.DARK, ThemeMode.LIGHT), state.themeMode, { stringResource(it.labelRes()) }) {
                         state.themeMode = it
                         save("theme", it.name)
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("Accent", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.label_accent), style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.height(6.dp))
                     AccentPicker(context, state.accentMode, state.themeMode) {
                         state.accentMode = it
@@ -302,7 +311,7 @@ fun SectionTitle(text: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <E> Segmented(options: List<E>, selected: E, label: (E) -> String, onSelect: (E) -> Unit) {
+fun <E> Segmented(options: List<E>, selected: E, label: @Composable (E) -> String, onSelect: (E) -> Unit) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
@@ -323,7 +332,7 @@ private fun AccentPicker(context: Context, selected: AccentMode, themeMode: Them
             FilterChip(
                 selected = mode == selected,
                 onClick = { onSelect(mode) },
-                label = { Text(mode.label()) },
+                label = { Text(stringResource(mode.labelRes())) },
                 leadingIcon = {
                     Box(Modifier.size(12.dp).background(color, CircleShape))
                 },
@@ -352,34 +361,34 @@ private fun KindEditor(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     when (kind) {
         WidgetKind.CLOCK -> Column {
-            SectionTitle("Layout")
+            SectionTitle(stringResource(R.string.section_layout))
             Spacer(Modifier.height(8.dp))
-            Segmented(ClockStyle.entries, state.clockStyle, { it.label() }) {
+            Segmented(ClockStyle.entries, state.clockStyle, { stringResource(it.labelRes()) }) {
                 state.clockStyle = it
                 save("style", it.name)
             }
             Spacer(Modifier.height(12.dp))
-            Text("Time format", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.section_time_format), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
-            Segmented(ClockFormat.entries, state.clockFormat, { it.label() }) {
+            Segmented(ClockFormat.entries, state.clockFormat, { stringResource(it.labelRes()) }) {
                 state.clockFormat = it
                 save("format", it.name)
             }
             Spacer(Modifier.height(8.dp))
-            SwitchRow("Show the date", state.showDate) {
+            SwitchRow(stringResource(R.string.option_show_date), state.showDate) {
                 state.showDate = it
                 save("showDate", it)
             }
         }
 
         WidgetKind.ANALOG -> Column {
-            SectionTitle("Clock face")
+            SectionTitle(stringResource(R.string.section_clock_face))
             Spacer(Modifier.height(8.dp))
-            Text("The face is drawn from dots; the second hand and quarter marks use the accent colour.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.clock_face_note), style = MaterialTheme.typography.bodyMedium)
         }
 
         WidgetKind.WEATHER -> Column {
-            SectionTitle("Location")
+            SectionTitle(stringResource(R.string.section_location))
             Spacer(Modifier.height(8.dp))
             var query by remember { mutableStateOf("") }
             var results by remember { mutableStateOf<List<WeatherRepository.Place>>(emptyList()) }
@@ -388,7 +397,7 @@ private fun KindEditor(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Search a city") },
+                label = { Text(stringResource(R.string.hint_search_city)) },
                 singleLine = true,
                 trailingIcon = {
                     IconButton(
@@ -404,11 +413,11 @@ private fun KindEditor(
                                 searching = false
                             }
                         },
-                    ) { Icon(Icons.Default.Search, contentDescription = "Search") }
+                    ) { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cd_search)) }
                 },
             )
             if (searching) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
-            Text("Now showing: ${state.place}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.location_current, state.place), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             results.forEach { place ->
                 Row(
                     Modifier.fillMaxWidth().clickable {
@@ -425,27 +434,27 @@ private fun KindEditor(
                 ) { Text(place.label, style = MaterialTheme.typography.bodyMedium) }
             }
             Spacer(Modifier.height(12.dp))
-            Text("Units", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.section_units), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(6.dp))
-            Segmented(TempUnit.entries, state.unit, { it.label() }) {
+            Segmented(TempUnit.entries, state.unit, { stringResource(it.labelRes()) }) {
                 state.unit = it
                 save("weather.unit", it.name)
             }
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = { WeatherWorker.refreshNow(context) }) { Text("Refresh forecast") }
+            TextButton(onClick = { WeatherWorker.refreshNow(context) }) { Text(stringResource(R.string.action_refresh_forecast)) }
         }
 
         WidgetKind.BATTERY -> Column {
-            SectionTitle("Illustration")
+            SectionTitle(stringResource(R.string.section_illustration))
             Spacer(Modifier.height(8.dp))
-            SwitchRow("Show the battery character", state.showArt) {
+            SwitchRow(stringResource(R.string.option_show_battery_character), state.showArt) {
                 state.showArt = it
                 save("showArt", it)
             }
         }
 
         WidgetKind.LIST -> Column {
-            SectionTitle("Tasks")
+            SectionTitle(stringResource(R.string.section_tasks))
             Spacer(Modifier.height(8.dp))
             state.items.forEachIndexed { index, item ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -453,7 +462,7 @@ private fun KindEditor(
                         state.items = state.items.mapIndexed { i, t -> if (i == index) t.copy(done = !t.done) else t }
                         save("items", TodoList.encode(state.items))
                     }) {
-                        Icon(if (item.done) Icons.Default.Check else Icons.Default.Close, contentDescription = "Toggle done")
+                        Icon(if (item.done) Icons.Default.Check else Icons.Default.Close, contentDescription = stringResource(R.string.cd_toggle_done))
                     }
                     OutlinedTextField(
                         value = item.text,
@@ -467,47 +476,47 @@ private fun KindEditor(
                     IconButton(onClick = {
                         state.items = state.items.filterIndexed { i, _ -> i != index }
                         save("items", TodoList.encode(state.items))
-                    }) { Icon(Icons.Default.Delete, contentDescription = "Delete") }
+                    }) { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete)) }
                 }
             }
             TextButton(onClick = {
                 state.items = state.items + TodoItem("", false)
                 save("items", TodoList.encode(state.items))
-            }) { Text("Add task") }
+            }) { Text(stringResource(R.string.action_add_task)) }
         }
 
         WidgetKind.QUOTE -> Column {
-            SectionTitle("Quote")
+            SectionTitle(stringResource(R.string.section_quote))
             Spacer(Modifier.height(8.dp))
-            SwitchRow("Use my own quote", state.customQuote) {
+            SwitchRow(stringResource(R.string.option_custom_quote), state.customQuote) {
                 state.customQuote = it
                 save("quote.custom", it)
             }
             if (state.customQuote) {
-                OutlinedTextField(value = state.quoteText, onValueChange = { state.quoteText = it; save("quote.text", it) }, modifier = Modifier.fillMaxWidth(), label = { Text("Quote") })
+                OutlinedTextField(value = state.quoteText, onValueChange = { state.quoteText = it; save("quote.text", it) }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.hint_quote)) })
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = state.quoteAuthor, onValueChange = { state.quoteAuthor = it; save("quote.author", it) }, modifier = Modifier.fillMaxWidth(), label = { Text("Author") }, singleLine = true)
+                OutlinedTextField(value = state.quoteAuthor, onValueChange = { state.quoteAuthor = it; save("quote.author", it) }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.hint_author)) }, singleLine = true)
             } else {
-                Text("Tap the placed widget to see another quote.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.quote_hint), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = {
-                        state.quoteIndex = (state.quoteIndex - 1).mod(dev.nothingwidgets.app.data.Quotes.all.size)
+                        state.quoteIndex = (state.quoteIndex - 1).mod(Quotes.all(context).size)
                         save("index", state.quoteIndex)
-                    }) { Text("Previous") }
+                    }) { Text(stringResource(R.string.action_previous)) }
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = {
-                        state.quoteIndex = (state.quoteIndex + 1).mod(dev.nothingwidgets.app.data.Quotes.all.size)
+                        state.quoteIndex = (state.quoteIndex + 1).mod(Quotes.all(context).size)
                         save("index", state.quoteIndex)
-                    }) { Text("Next") }
+                    }) { Text(stringResource(R.string.action_next)) }
                 }
             }
         }
 
         WidgetKind.STEPS -> Column {
-            SectionTitle("Daily goal")
+            SectionTitle(stringResource(R.string.section_daily_goal))
             Spacer(Modifier.height(8.dp))
-            Text("${state.goal} steps", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(pluralStringResource(R.plurals.steps_count, state.goal, state.goal), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Slider(
                 value = state.goal.toFloat(),
                 onValueChange = { state.goal = (it / 500).toInt() * 500 },
@@ -517,19 +526,19 @@ private fun KindEditor(
             )
             val granted = remember { StepRepository.hasPermission(context) }
             if (!granted && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                Text("Physical activity permission is required to read the step counter.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.steps_permission_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 val launcher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                     scope.launch { dev.nothingwidgets.app.widget.WidgetKind.STEPS.widget.updateAll(context) }
                 }
-                Button(onClick = { launcher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION) }) { Text("Allow activity access") }
+                Button(onClick = { launcher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION) }) { Text(stringResource(R.string.action_allow_activity)) }
             } else {
-                Text("Activity access granted.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.steps_granted_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         WidgetKind.PHOTO -> Column {
-            SectionTitle("Photo")
+            SectionTitle(stringResource(R.string.section_photo))
             Spacer(Modifier.height(8.dp))
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
                 if (uri != null) {
@@ -543,26 +552,26 @@ private fun KindEditor(
             Button(onClick = { picker.launch(arrayOf("image/*")) }) {
                 Icon(Icons.Default.PhotoCamera, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.photoUri.isBlank()) "Choose photo" else "Change photo")
+                Text(stringResource(if (state.photoUri.isBlank()) R.string.action_choose_photo else R.string.action_change_photo))
             }
             if (state.photoUri.isNotBlank()) {
                 TextButton(onClick = {
                     state.photoUri = ""
                     save("photo.uri", "")
-                }) { Text("Remove photo") }
+                }) { Text(stringResource(R.string.action_remove_photo)) }
             }
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = state.photoCaption,
                 onValueChange = { state.photoCaption = it; save("photo.caption", it) },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Caption (optional)") },
+                label = { Text(stringResource(R.string.hint_caption)) },
                 singleLine = true,
             )
         }
 
         WidgetKind.TOGGLES -> Column {
-            SectionTitle("Buttons")
+            SectionTitle(stringResource(R.string.section_buttons))
             Spacer(Modifier.height(8.dp))
             val enabled = state.toggles.split(',').map { it.trim() }.toSet()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -574,20 +583,20 @@ private fun KindEditor(
                         state.toggles = next.joinToString(",")
                         save("items", state.toggles)
                     },
-                    label = { Text(toggle.name.lowercase().replaceFirstChar { it.titlecase() }) },
+                    label = { Text(stringResource(toggle.labelRes())) },
                 )
             }
             }
             Spacer(Modifier.height(4.dp))
             val granted = remember { Toggles.bluetoothGranted(context) }
             if (!granted && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                Text("Bluetooth needs the “Nearby devices” permission before it can be switched.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bluetooth_permission_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val launcher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
                     scope.launch { onChanged() }
                 }
-                TextButton(onClick = { launcher.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }) { Text("Allow") }
+                TextButton(onClick = { launcher.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }) { Text(stringResource(R.string.action_allow)) }
             } else {
-                Text("Wi-Fi opens the system panel (Android 10 and later).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.wifi_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

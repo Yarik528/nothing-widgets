@@ -25,6 +25,11 @@ Every widget can be resized, and each one has its own:
 - **Theme** — Auto (follows system), always Dark or always Light tiles.
 - **Accent** — **Material You** (the wallpaper-derived system palette on Android 12+), Nothing Red, or Mono.
 
+## Languages
+
+The app and every widget are available in **English** and **Русский**, following the system language
+(Android 13+ also lets you pick the language per app). Translations live in `app/src/main/res/values*/strings.xml`.
+
 ## Material You
 
 - The app itself is a Material 3 app with **dynamic colour** (`dynamicLightColorScheme` / `dynamicDarkColorScheme`) on Android 12+, falling back to a Nothing-red palette below.

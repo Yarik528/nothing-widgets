@@ -1,5 +1,7 @@
 package dev.nothingwidgets.app.data
 
+import android.content.Context
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.settings.Prefs
 import dev.nothingwidgets.app.settings.Snapshot
 import dev.nothingwidgets.app.settings.TempUnit
@@ -40,12 +42,16 @@ data class Weather(
     fun high(unit: TempUnit): Int = convert(highC, unit)
     fun low(unit: TempUnit): Int = convert(lowC, unit)
 
-    fun wind(unit: TempUnit): String {
+    fun wind(context: Context, unit: TempUnit): String {
         val kmh = windKmh.roundToInt()
-        return if (unit == TempUnit.CELSIUS) "$kmh km/h" else "${(windKmh * 0.621371).roundToInt()} mph"
+        return if (unit == TempUnit.CELSIUS) {
+            context.getString(R.string.weather_wind_kmh, kmh)
+        } else {
+            context.getString(R.string.weather_wind_mph, (windKmh * 0.621371).roundToInt())
+        }
     }
 
-    val description: String get() = codeLabel(code)
+    fun description(context: Context): String = codeLabel(context, code)
 
     fun toJson(): String = JSONObject().apply {
         put("place", place)
@@ -104,26 +110,28 @@ data class Weather(
             null
         }
 
-        fun codeLabel(code: Int): String = when (code) {
-            0 -> "Clear sky"
-            1 -> "Mainly clear"
-            2 -> "Partly cloudy"
-            3 -> "Overcast"
-            45, 48 -> "Fog"
-            51, 53, 55 -> "Drizzle"
-            56, 57 -> "Freezing drizzle"
-            61 -> "Light rain"
-            63 -> "Rain"
-            65 -> "Heavy rain"
-            66, 67 -> "Freezing rain"
-            71, 73, 75 -> "Snow"
-            77 -> "Snow grains"
-            80, 81, 82 -> "Rain showers"
-            85, 86 -> "Snow showers"
-            95 -> "Thunderstorm"
-            96, 99 -> "Thunderstorm, hail"
-            else -> "Unknown"
-        }
+        fun codeLabel(context: Context, code: Int): String = context.getString(
+            when (code) {
+                0 -> R.string.wmo_0
+                1 -> R.string.wmo_1
+                2 -> R.string.wmo_2
+                3 -> R.string.wmo_3
+                45, 48 -> R.string.wmo_45
+                51, 53, 55 -> R.string.wmo_51
+                56, 57 -> R.string.wmo_56
+                61 -> R.string.wmo_61
+                63 -> R.string.wmo_63
+                65 -> R.string.wmo_65
+                66, 67 -> R.string.wmo_66
+                71, 73, 75 -> R.string.wmo_71
+                77 -> R.string.wmo_77
+                80, 81, 82 -> R.string.wmo_80
+                85, 86 -> R.string.wmo_85
+                95 -> R.string.wmo_95
+                96, 99 -> R.string.wmo_96
+                else -> R.string.wmo_unknown
+            },
+        )
     }
 }
 

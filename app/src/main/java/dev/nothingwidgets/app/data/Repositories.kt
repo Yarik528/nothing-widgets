@@ -9,6 +9,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import dev.nothingwidgets.app.R
 import dev.nothingwidgets.app.settings.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -20,20 +21,17 @@ import kotlin.math.roundToInt
 data class Quote(val text: String, val author: String)
 
 object Quotes {
-    val all: List<Quote> = listOf(
-        Quote("Don't count the days; make the days count.", "Muhammad Ali"),
-        Quote("Less is more.", "Mies van der Rohe"),
-        Quote("The details are not the details. They make the design.", "Charles Eames"),
-        Quote("Good design is as little design as possible.", "Dieter Rams"),
-        Quote("Form follows function.", "Louis Sullivan"),
-        Quote("Simplicity is the ultimate sophistication.", "Attributed to Leonardo da Vinci"),
-        Quote("Nothing is worth more than this day.", "Johann Wolfgang von Goethe"),
-        Quote("Well done is better than well said.", "Benjamin Franklin"),
-        Quote("The best way to predict the future is to invent it.", "Alan Kay"),
-        Quote("Everything should be made as simple as possible, but not simpler.", "Attributed to Albert Einstein"),
-    )
+    /** Built-in quotes, read from string arrays so they follow the app language. */
+    fun all(context: Context): List<Quote> {
+        val texts = context.resources.getStringArray(R.array.quotes_text)
+        val authors = context.resources.getStringArray(R.array.quotes_author)
+        return texts.indices.map { i -> Quote(texts[i], authors.getOrElse(i) { "" }) }
+    }
 
-    fun at(index: Int): Quote = all[index.mod(all.size)]
+    fun at(context: Context, index: Int): Quote {
+        val quotes = all(context)
+        return quotes[index.mod(quotes.size)]
+    }
 }
 
 /** Static sample values for the in-app previews. */
@@ -57,11 +55,9 @@ object Placeholder {
 data class TodoItem(val text: String, val done: Boolean)
 
 object TodoList {
-    val DEFAULT: List<TodoItem> = listOf(
-        TodoItem("Wake up early", false),
-        TodoItem("Check phone for updates", true),
-        TodoItem("Go for a short walk", false),
-    )
+    /** Starter tasks shown until the user edits the list; localized. */
+    fun defaults(context: Context): List<TodoItem> =
+        context.resources.getStringArray(R.array.default_todo_items).mapIndexed { i, text -> TodoItem(text, i == 1) }
 
     fun decode(json: String): List<TodoItem> {
         if (json.isBlank()) return emptyList()
