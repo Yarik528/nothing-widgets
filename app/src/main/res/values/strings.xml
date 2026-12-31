@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nothing Widgets</string>
+
+    <string name="widget_clock_name">Dot Clock</string>
+    <string name="widget_clock_desc">Digital dot-matrix clock with the date. Stacks the digits on square tiles and runs them in a line on wide ones.</string>
+
+    <string name="widget_analog_name">Dot Analog Clock</string>
+    <string name="widget_analog_desc">An analog clock face built entirely from dots, with an accent second hand.</string>
+
+    <string name="widget_weather_name">Weather</string>
+    <string name="widget_weather_desc">Current conditions with a dot-matrix temperature, details and a short forecast. Data by Open-Meteo.</string>
+
+    <string name="widget_battery_name">Battery</string>
+    <string name="widget_battery_desc">Battery level in dot-matrix digits with a cheerful battery character and a status line.</string>
+
+    <string name="widget_list_name">To-Do List</string>
+    <string name="widget_list_desc">Check off tasks right from the home screen. Tap the title to edit the list.</string>
+
+    <string name="widget_quote_name">Quote</string>
+    <string name="widget_quote_desc">A quote to live by. Tap the widget for another one, or use your own words.</string>
+
+    <string name="widget_steps_name">Steps</string>
+    <string name="widget_steps_desc">Steps taken today with a dot progress bar towards your goal.</string>
+
+    <string name="widget_photo_name">Photo</string>
+    <string name="widget_photo_desc">A photo from your library with an optional caption.</string>
+
+    <string name="widget_toggles_name">Quick Toggles</string>
+    <string name="widget_toggles_desc">Round buttons for the flashlight, Bluetooth and the Wi-Fi panel.</string>
+</resources>
